@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { api, setToken } from "@/lib/api";
 
 export default function LoginPage() {
@@ -30,13 +29,14 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slatex-950 px-4">
       <div className="w-full max-w-md rounded-lg border border-slate-700 bg-white p-8">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-slatex-900 text-sky-400">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
+        <div className="mb-6">
+          <img src="/easypymes.jpg" alt="Easy PyMEs" className="mb-6 h-auto w-44 max-w-full" />
+          <div className="flex items-center gap-3">
+          <img src="/app-control-icon.png" alt="" className="h-12 w-12 rounded-lg" />
           <div>
-            <h1 className="text-xl font-semibold text-slate-900">AppControl IT</h1>
+            <h1 className="text-xl font-semibold text-slate-900">Easy PyMEs App Control</h1>
             <p className="text-sm text-slate-500">Consola interna de monitoreo de servicios</p>
+          </div>
           </div>
         </div>
 

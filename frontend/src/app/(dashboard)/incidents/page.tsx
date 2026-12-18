@@ -37,7 +37,7 @@ export default function IncidentsPage() {
         <p className="text-sm text-slate-500">Historial de caídas detectadas y envíos a Telegram / Gmail.</p>
       </div>
 
-      <section className="overflow-hidden rounded-md border border-slate-300 bg-white">
+      <section className="overflow-x-auto rounded-md border border-slate-300 bg-white">
         <div className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
           Historial de incidentes
         </div>
@@ -102,7 +102,7 @@ export default function IncidentsPage() {
       </section>
 
       {canOperate && (
-        <section className="overflow-hidden rounded-md border border-slate-300 bg-white">
+        <section className="overflow-x-auto rounded-md border border-slate-300 bg-white">
           <div className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
             Auditoría de notificaciones enviadas
           </div>

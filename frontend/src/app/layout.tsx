@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AppControl — Monitor de Servicios IT",
+  title: "Easy PyMEs App Control — Monitor de Servicios IT",
   description: "Panel de monitoreo interno para servidores Windows, Linux, Docker y redes",
+  icons: { icon: "/app-control-icon.png", apple: "/app-control-icon.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

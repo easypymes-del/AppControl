@@ -301,6 +301,7 @@ export default function SettingsPage() {
           </button>
         </form>
 
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
             <tr>
@@ -350,6 +351,7 @@ export default function SettingsPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
     </div>
   );
