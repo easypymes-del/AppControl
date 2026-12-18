@@ -4,17 +4,19 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError
 
 from app.config import settings
-from app.database import AsyncSessionLocal, Base, engine
+from app.database import AsyncSessionLocal, engine
+from app.migrations import upgrade_database
 from app.engine.scheduler import scheduler
 from app.models import NotificationSettings, User
 from app.routers import auth, checks, dashboard, hosts, incidents, notifications
 from app.security import encrypt_secret, hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logger = logging.getLogger(__name__)
 
 
 async def seed_initial_data() -> None:
@@ -48,12 +50,14 @@ async def seed_initial_data() -> None:
 
 
 async def init_database(max_attempts: int = 10, base_delay: float = 1.0) -> None:
-    """Wait for the database to accept connections, then create tables and seed data."""
+    """Wait for the database, migrate its schema, and seed initial data."""
     last_exc: Exception | None = None
     for attempt in range(1, max_attempts + 1):
         try:
             async with engine.begin() as conn:
-                await conn.run_sync(Base.metadata.create_all)
+                if conn.dialect.name == "postgresql":
+                    await conn.execute(text("SELECT pg_advisory_xact_lock(918273646)"))
+                await conn.run_sync(upgrade_database)
             await seed_initial_data()
             return
         except (OperationalError, OSError) as exc:

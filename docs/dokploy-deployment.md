@@ -6,6 +6,10 @@ Podés desplegar AppControl en Dokploy de dos formas: **conectando un repositori
 
 ## Preparación previa (común a ambos métodos)
 
+AppControl aplica las migraciones de base de datos al iniciar el backend. Antes de actualizar una instalación con datos, realizá y verificá una copia de seguridad de PostgreSQL y conservá también `APP_SECRET_KEY`. Las bases anteriores sin versiones se adoptan únicamente si su estructura coincide con la versión inicial; si no coincide, el arranque se detiene para revisión. No elimines el volumen de PostgreSQL al actualizar.
+
+Para cambios futuros del esquema, creá una revisión con `alembic revision -m "descripcion"` desde `backend`, implementá y probá su función `upgrade()` y publicala junto con el cambio de modelos. No modifiques la revisión `0001` ni `migrations/baseline_models.py`: describen el esquema original que se utiliza para reconocer las instalaciones anteriores.
+
 1. **Generar clave maestra (`APP_SECRET_KEY`):**
    ```bash
    python3 -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -31,7 +35,7 @@ Podés desplegar AppControl en Dokploy de dos formas: **conectando un repositori
    ADMIN_USERNAME=admin
    ADMIN_PASSWORD=una-password-segura
    POSTGRES_PASSWORD=otra-password-segura
-   FRONTEND_PORT=3000
+   FRONTEND_PORT=3010
    RESULTS_RETENTION_DAYS=30
    ```
    *(Importante: una vez desplegado, **no cambies `APP_SECRET_KEY`**, ya que con esa clave se cifran las credenciales de servidores, Telegram y Gmail en la base de datos. El backend queda accesible solo dentro de la red Docker en el puerto interno `8000` para evitar conflictos con otros servicios de Dokploy).*
@@ -66,5 +70,5 @@ Si preferís no subir el código a GitHub y copiarlo directo al servidor Dokploy
 
 ## Acceso desde tu red interna
 
-- Dashboard Web: `http://<IP_SERVIDOR_DOKPLOY>:3000` (o detrás de un dominio interno en Traefik de Dokploy, ej. `http://monitor.empresa.local`).
+- Dashboard Web: `http://<IP_SERVIDOR_DOKPLOY>:3010` si configuraste `FRONTEND_PORT=3010` (o detrás de un dominio interno en Traefik de Dokploy, ej. `http://monitor.empresa.local`).
 - El frontend redirige internamente `/api-proxy/*` hacia `http://backend:8000` dentro de la red de Docker, por lo que funciona desde cualquier PC de la red sin problemas de CORS ni de `localhost`.

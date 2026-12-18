@@ -150,15 +150,18 @@ class MonitoringScheduler:
 
         async def _run_one(check_id: int) -> None:
             async with sem:
-                async with AsyncSessionLocal() as session:
-                    check = await session.get(ServiceCheck, check_id)
-                    if check and check.enabled:
-                        await run_and_record_check(session, check)
+                try:
+                    async with AsyncSessionLocal() as session:
+                        check = await session.get(ServiceCheck, check_id)
+                        if check and check.enabled:
+                            await run_and_record_check(session, check)
+                except Exception:
+                    logger.exception("Error ejecutando chequeo %s", check_id)
 
         if primary_ids:
-            await asyncio.gather(*(_run_one(cid) for cid in primary_ids), return_exceptions=True)
+            await asyncio.gather(*(_run_one(cid) for cid in primary_ids))
         if child_ids:
-            await asyncio.gather(*(_run_one(cid) for cid in child_ids), return_exceptions=True)
+            await asyncio.gather(*(_run_one(cid) for cid in child_ids))
 
 
 scheduler = MonitoringScheduler()

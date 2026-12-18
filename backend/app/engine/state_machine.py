@@ -81,9 +81,6 @@ async def run_and_record_check(db: AsyncSession, check: ServiceCheck) -> ProbeRe
         )
     )
 
-    if check.is_host_primary and host:
-        host.status = "up" if result.status in ("up", "degraded") else "down"
-
     host_label = host.name if host else "Sin host"
     previous_status = check.status
 
@@ -178,6 +175,9 @@ async def run_and_record_check(db: AsyncSession, check: ServiceCheck) -> ProbeRe
                         f"Estado: {result.message}"
                     ),
                 )
+
+    if check.is_host_primary and host:
+        host.status = "up" if check.status in ("up", "degraded") else check.status
 
     await db.commit()
     return result

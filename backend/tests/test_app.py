@@ -19,6 +19,42 @@ from app.probes.base import ProbeResult
 from app.security import decrypt_secret, encrypt_secret
 
 
+def test_database_initialization_retries_connection_error(monkeypatch):
+    from contextlib import asynccontextmanager
+    from app import main
+
+    attempts = 0
+    seeded = False
+
+    class FakeEngine:
+        class dialect:
+            name = "sqlite"
+
+        @asynccontextmanager
+        async def begin(self):
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise OSError("database unavailable")
+            yield self
+
+        async def run_sync(self, callback):
+            pass
+
+        async def dispose(self):
+            pass
+
+    async def seed():
+        nonlocal seeded
+        seeded = True
+
+    monkeypatch.setattr(main, "engine", FakeEngine())
+    monkeypatch.setattr(main, "seed_initial_data", seed)
+    asyncio.run(main.init_database(max_attempts=2, base_delay=0))
+    assert attempts == 2
+    assert seeded
+
+
 @pytest.fixture(scope="module")
 def client():
     async def _reset():
@@ -185,7 +221,7 @@ def test_state_machine_retries_and_parent_suppression(monkeypatch):
                 check_type="ping",
                 host_id=host.id,
                 is_host_primary=True,
-                failure_threshold=1,
+                failure_threshold=2,
             )
             db.add(parent)
             await db.flush()
@@ -209,8 +245,14 @@ def test_state_machine_retries_and_parent_suppression(monkeypatch):
             assert child.status == "unknown"
             assert len(alerts_sent) == 0
 
-            # Parent goes DOWN -> alerts once; child fails 2nd time -> suppressed by parent!
+            # A single failed primary check must not mark its host down.
             probe_state["parent"] = "down"
+            await run_and_record_check(db, parent)
+            assert parent.status == "up"
+            assert host.status == "up"
+            assert len(alerts_sent) == 0
+
+            # At the threshold the parent goes DOWN and the child is suppressed.
             await run_and_record_check(db, parent)
             assert parent.status == "down"
             assert host.status == "down"

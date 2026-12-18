@@ -20,6 +20,7 @@ frontend/npm-debug.log*
 .env.*.local
 *.pem
 *.key
+.local-backups/
 
 # IDE & OS
 .vscode/

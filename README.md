@@ -24,15 +24,16 @@ Plataforma liviana y modular (*agentless*) para controlar servicios web, redes, 
    ```powershell
    docker compose -f docker-compose.dev.yml up --build -d
    ```
-4. Abrí el panel en `http://localhost:3000` e ingresá con tu usuario `admin`.
+4. Abrí el panel en `http://localhost:13000` e ingresá con tu usuario `admin`.
 
 ### Objetivos simulados incluidos en `docker-compose.dev.yml`
-- **Web de prueba (`dummy-web`):** `http://dummy-web:8080/health` (desde Docker) o `http://localhost:8081/health`.
-  - Podés forzar fallas con `POST http://localhost:8081/toggle-fail` o deteniendo el contenedor: `docker compose -f docker-compose.dev.yml stop dummy-web`.
+- **Web de prueba (`dummy-web`):** `http://dummy-web:8080/health` (desde Docker) o `http://localhost:18082/health`.
+  - Podés forzar fallas con `POST http://localhost:18082/toggle-fail` o deteniendo el contenedor: `docker compose -f docker-compose.dev.yml stop dummy-web`.
 - **Linux SSH de prueba (`dummy-linux`):** Host `dummy-linux`, puerto `22` (desde Docker), usuario `monitor`, contraseña `monitorpass`. Incluye `python3` y un emulador de `systemctl` (estado en `/etc/dummy-units`) para probar `linux_service` y el autodescubrimiento sin systemd real.
   - Unidades iniciales: `sshd.service` y `dummy-web.service` activas, `cron.service` inactiva.
   - Para simular caída/recuperación de un servicio: `docker exec appcontrol-dummy-linux-1 sed -i 's/^sshd.service|active/sshd.service|inactive/' /etc/dummy-units` (y viceversa para recuperarlo).
 
 ## Documentación adicional
+- El backend aplica migraciones versionadas al iniciar. Antes de actualizar una instalación con datos, realizá una copia de seguridad de PostgreSQL y conservá la clave `APP_SECRET_KEY`. Las bases anteriores se reconocen solo si coinciden con el esquema inicial; de lo contrario, el arranque se detiene para revisión.
 - [Guía de configuración WinRM en Windows Server](docs/windows-winrm-setup.md)
 - [Guía de despliegue en Dokploy (GitHub o SSH interno)](docs/dokploy-deployment.md)
